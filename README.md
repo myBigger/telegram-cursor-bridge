@@ -59,6 +59,12 @@ pytest -q
 - Never commit `.env` or paste `TELEGRAM_BOT_TOKEN` / `ADMIN_TOKEN` into Telegram.
 - Admin UI binds to `127.0.0.1` only; approve from the machine running the bridge (or use SSH port forwarding at your own risk).
 
+**Publishing to GitHub** (requires `gh auth login`):
+
+```bash
+./scripts/publish-github.sh
+```
+
 **License:** [MIT](LICENSE)
 
 ---
@@ -126,19 +132,31 @@ launchctl kickstart -k gui/$(id -u)/com.github.telegram-cursor-bridge
 | `/agent` 拒绝 | `git status` 须干净；若开启批准流则需本机 Approve |
 | Telegram 无更新 | 检查 token；本机需能访问 `api.telegram.org` |
 
-### 用 GitHub CLI 创建本仓库（维护者）
+### 用 GitHub CLI 创建公开仓库（维护者）
 
-在已 `git clone` 的目录或本仓库根目录执行（需已 `gh auth login`）：
+1. 登录（token 失效或换机时必做）：
 
-```bash
-cd telegram-cursor-bridge
-git init
-git add .
-git commit -m "Initial commit: Telegram bridge for Cursor agent CLI"
-gh repo create telegram-cursor-bridge --public --source=. --remote=origin --push --description "Telegram bot gateway for local Cursor agent CLI (strict security model)"
-```
+   ```bash
+   gh auth login -h github.com
+   ```
 
-若远程已存在仅需关联推送：
+2. 在本仓库根目录一键创建并推送（脚本：[scripts/publish-github.sh](scripts/publish-github.sh)）：
+
+   ```bash
+   ./scripts/publish-github.sh
+   ```
+
+   或手动：
+
+   ```bash
+   cd telegram-cursor-bridge
+   gh repo create telegram-cursor-bridge --public --source=. --remote=origin --push \
+     --description "Telegram bot gateway for local Cursor agent CLI (strict security model)"
+   ```
+
+若出现 `Forbidden` 或 `keyring` / token 错误，请重新 `gh auth login`；企业账号需完成 GitHub SSO 授权。
+
+若远程仓库已存在、仅首次关联推送：
 
 ```bash
 git remote add origin https://github.com/YOUR_USER/telegram-cursor-bridge.git
